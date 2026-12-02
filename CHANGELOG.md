@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.10.5](https://github.com/powerfullz/override-rules/compare/src-v2.10.4...src-v2.10.5) (2026-12-02)
+
+
+### Bug Fixes
+
+- Remove duplicate https prefix in GFWList URL ([6cb7493](https://github.com/powerfullz/override-rules/commit/6cb749361ae2fc34052f4c9a6b7520f98364a22c))
 ## [2.10.4](https://github.com/powerfullz/override-rules/compare/src-v2.10.3...src-v2.10.4) (2026-12-02)
 
 
