@@ -43,6 +43,7 @@ export function buildRules({
         `GEOSITE,category-cryptocurrency,${PROXY_GROUPS.CRYPTO}`,
         `GEOSITE,category-finance,${PROXY_GROUPS.FINANCE}`,
         `GEOSITE,category-ai-!cn,${PROXY_GROUPS.AI_SERVICE}`,
+        ruleSet("AIServices", PROXY_GROUPS.AI_SERVICE),
         `GEOSITE,bilibili,${PROXY_GROUPS.BILIBILI}`,
         `GEOSITE,youtube,${PROXY_GROUPS.YOUTUBE}`,
         `GEOSITE,telegram,${PROXY_GROUPS.TELEGRAM}`,

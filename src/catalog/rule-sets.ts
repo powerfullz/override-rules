@@ -94,8 +94,16 @@ export const ruleSets = {
         behavior: "domain",
         format: "yaml",
         interval: 86400,
-        url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt",
+        url: `https://${CDN_URL}/gh/Loyalsoldier/clash-rules@release/gfw.txt`,
         path: "./ruleset/GFWList.yaml",
+    },
+    AIServices: {
+        type: "http",
+        behavior: "classical",
+        format: "yaml",
+        interval: 86400,
+        url: `https://${CDN_URL}/gh/VPSDance/ai-proxy-rules@main/rules/clash/global.yaml`,
+        path: "./ruleset/AIServices.yaml",
     },
 } satisfies Record<string, RuleProvider>;
 
