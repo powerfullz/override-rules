@@ -102,7 +102,7 @@ export const ruleSets = {
         behavior: "classical",
         format: "yaml",
         interval: 86400,
-        url: `https://${CDN_URL}/gh/VPSDance/ai-proxy-rules@main/rules/clash/global.yaml`,
+        url: `${CDN_URL}/gh/VPSDance/ai-proxy-rules@main/rules/clash/global.yaml`,
         path: "./ruleset/AIServices.yaml",
     },
 } satisfies Record<string, RuleProvider>;
