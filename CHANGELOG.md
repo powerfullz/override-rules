@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.10.4](https://github.com/powerfullz/override-rules/compare/src-v2.10.3...src-v2.10.4) (2026-12-02)
+
+
+### Bug Fixes
+
+- Fix url for AI Services ([875384d](https://github.com/powerfullz/override-rules/commit/875384d7b5ebe29daccd5648239da740debc2d58))
+
+
+### Documentation
+
+- Update docs for `udp` argument ([665df20](https://github.com/powerfullz/override-rules/commit/665df207d41e1239260b81e256aab99ef837c510))
 ## [2.10.3](https://github.com/powerfullz/override-rules/compare/src-v2.10.2...src-v2.10.3) (2026-12-02)
 
 
