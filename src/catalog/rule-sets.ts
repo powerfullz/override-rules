@@ -94,7 +94,7 @@ export const ruleSets = {
         behavior: "domain",
         format: "yaml",
         interval: 86400,
-        url: `https://${CDN_URL}/gh/Loyalsoldier/clash-rules@release/gfw.txt`,
+        url: `${CDN_URL}/gh/Loyalsoldier/clash-rules@release/gfw.txt`,
         path: "./ruleset/GFWList.yaml",
     },
     AIServices: {
