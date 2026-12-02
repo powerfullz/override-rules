@@ -4,7 +4,7 @@
 
 import { parseBool, parseNumber } from "../utils/primitives";
 import { ARG_DEFAULTS } from "./schema";
-import type { AdblockSource, FeatureFlags, GroupType, ScriptArgs } from "../types/args";
+import type { AdblockSource, FeatureFlags, GroupType, ScriptArgs, ForceUDP } from "../types/args";
 
 /**
  * 解析 `grouptype` 参数，并向后兼容旧的 `loadbalance` 参数。
@@ -37,6 +37,19 @@ function parseAdblockSource(args: ScriptArgs): AdblockSource {
 }
 
 /**
+ * 解析 `forceUDP` 参数。
+ * - 0: 强制关闭
+ * - 1: 保持不动（默认）
+ * - 2: 强制开启
+ * @param args - 从脚本环境（如 Substore）传入的原始参数对象
+ */
+function parseForceUDP(args: ScriptArgs): ForceUDP {
+    const parsed = parseNumber(args.udp, ARG_DEFAULTS.forceUDP);
+    if (parsed >= 0 && parsed <= 2) return parsed as ForceUDP;
+    return ARG_DEFAULTS.forceUDP;
+}
+
+/**
  * 解析传入的脚本参数，并转换为内部使用的功能开关。
  * @param args - 从脚本环境（如 Substore）传入的原始参数对象
  */
@@ -52,5 +65,6 @@ export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
         tunEnabled: parseBool(args.tun, ARG_DEFAULTS.tunEnabled),
         countryThreshold: parseNumber(args.threshold, ARG_DEFAULTS.countryThreshold),
         adblockSource: parseAdblockSource(args),
+        forceUDP: parseForceUDP(args),
     };
 }

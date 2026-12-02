@@ -10,6 +10,7 @@ export interface ProxyNode {
     type?: string;
     server?: string;
     port?: number;
+    udp?: boolean;
     [key: string]: unknown;
 }
 

@@ -61,4 +61,11 @@ describe("buildFeatureFlags", () => {
             ARG_DEFAULTS.adblockSource
         );
     });
+
+    it("非法 ForceUDP 回退为默认值", () => {
+        assert.strictEqual(buildFeatureFlags({ udp: "9" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "-1" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "abc" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "1.01" }).forceUDP, ARG_DEFAULTS.forceUDP);
+    });
 });

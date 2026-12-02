@@ -14,6 +14,7 @@ import { buildTunConfig } from "./tun";
 import type { AdblockSource, FeatureFlags } from "../types/args";
 import type { ClashConfig } from "../types/clash";
 import type { NodeAnalysis, ProxyGroup } from "../types/proxy";
+import { buildProxies } from "./proxies";
 
 /**
  * 追加 GLOBAL 代理组：其候选为它之前的所有代理组。
@@ -61,7 +62,7 @@ export function assembleConfig(
     const adblockProvider = providersBySource[flags.adblockSource];
 
     return {
-        proxies: nodes.allNodes,
+        proxies: buildProxies(nodes.allNodes, flags.forceUDP),
         ...(config.hosts !== undefined && { hosts: config.hosts }),
         ...(flags.fullConfig && buildFullConfig(flags)),
         "proxy-groups": appendGlobalGroup(proxyGroups),
