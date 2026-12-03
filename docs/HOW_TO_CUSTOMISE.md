@@ -33,7 +33,7 @@ export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
 }
 ```
 
-而 `grouptype`、`threshold`、`fakeip` 这类带类型语义的默认值，直接修改 `src/args/schema.ts`：
+而 `grouptype`、`threshold`、`fakeip`、`udp` 这类带类型语义的默认值，直接修改 `src/args/schema.ts`：
 
 ```typescript
 // src/args/schema.ts
@@ -41,8 +41,11 @@ export const ARG_DEFAULTS = {
     groupType: 1, // 0=select，1=url-test，2=load-balance
     countryThreshold: 2,
     fakeIPEnabled: true,
+    forceUDP: 1, // 0=强制关闭，1=保持原样，2=强制开启
 } as const;
 ```
+
+多态数字参数（`grouptype`、`adblock`、`udp`）在 `src/args/parse.ts` 中做白名单校验，非法值回退 `ARG_DEFAULTS` 中的默认值。新增此类参数时请沿用该模式，不要用 `as` 类型断言绕过校验，否则非法输入会直接流入构建层。
 
 ## 调整代理组
 
