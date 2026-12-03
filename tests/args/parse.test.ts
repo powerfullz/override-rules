@@ -62,6 +62,12 @@ describe("buildFeatureFlags", () => {
         );
     });
 
+    it("解析 ForceUDP 的合法取值", () => {
+        assert.equal(buildFeatureFlags({ udp: "0" }).forceUDP, 0);
+        assert.equal(buildFeatureFlags({ udp: "1" }).forceUDP, 1);
+        assert.equal(buildFeatureFlags({ udp: "2" }).forceUDP, 2);
+    });
+
     it("非法 ForceUDP 回退为默认值", () => {
         assert.strictEqual(buildFeatureFlags({ udp: "9" }).forceUDP, ARG_DEFAULTS.forceUDP);
         assert.strictEqual(buildFeatureFlags({ udp: "-1" }).forceUDP, ARG_DEFAULTS.forceUDP);
