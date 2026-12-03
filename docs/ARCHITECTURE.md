@@ -18,17 +18,17 @@ flowchart TD
         RA["rawArgs (来自 $arguments)"]
     end
 
-    subgraph Args["2. 参数解析 (src/args)"]
+    subgraph Args["2. 参数解析 (args)"]
         RA --> BFF["buildFeatureFlags()"]
         BFF --> FF["FeatureFlags"]
     end
 
-    subgraph Parser["3. 节点多维度分类 (src/analysis)"]
+    subgraph Parser["3. 节点多维度分类 (analysis)"]
         CP --> AN["analyzeNodes()"]
         AN --> NA["NodeAnalysis<br/>(landing / countryNodes / lowCost / tailscale)"]
     end
 
-    subgraph Builders["4. 配置构建 (src/builders + src/catalog)"]
+    subgraph Builders["4. 配置构建 (builders + catalog)"]
         NA --> BBL["buildBaseLists()"]
         NA --> BPG["buildProxyGroups()"]
         FF --> BPG
@@ -37,7 +37,7 @@ flowchart TD
         BPG --> PG["proxy-groups"]
     end
 
-    subgraph Output["5. 最终组装 (src/main.ts + builders/config.ts)"]
+    subgraph Output["5. 最终组装 (main.ts + builders/config.ts)"]
         PG --> AC["assembleConfig()"]
         FF --> AC
         NA --> AC
@@ -51,10 +51,10 @@ flowchart TD
 | 阶段 | 核心模块 | 职责 |
 |------|----------|------|
 | 输入 | — | 上游订阅传入的代理节点列表 (`config.proxies`)、可继承的 `hosts`/DNS 字段与用户提供的 URL 覆写参数 (`$arguments`) |
-| 参数解析 | `src/args/` | 将原始字符串参数转换为类型安全的 `FeatureFlags` 对象；默认值集中在 `schema.ts` |
-| 节点分类 | `src/analysis/` | 将节点按落地/非落地、所属国家/地区、低价节点和 Tailscale 类型分类；按阈值提取活跃国家名称 |
-| 配置构建 | `src/builders/` + `src/catalog/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
-| 最终组装 | `src/main.ts` + `src/builders/config.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
+| 参数解析 | `args/` | 将原始字符串参数转换为类型安全的 `FeatureFlags` 对象；默认值集中在 `schema.ts` |
+| 节点分类 | `analysis/` | 将节点按落地/非落地、所属国家/地区、低价节点和 Tailscale 类型分类；按阈值提取活跃国家名称 |
+| 配置构建 | `builders/` + `catalog/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
+| 最终组装 | `main.ts` + `builders/config.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
 
 ---
 
@@ -62,36 +62,36 @@ flowchart TD
 
 | 文件 | 职责 | 关键导出 |
 |------|------|----------|
-| `src/main.ts` | 覆写脚本入口（banner、`globalThis.main` 契约、流程编排） | `main()` |
-| `src/types/args.ts` | 参数与功能开关类型 | `ScriptArgs`, `FeatureFlags`, `GroupType` |
-| `src/types/proxy.ts` | 代理节点、代理组、分类结果类型 | `ProxyNode`, `ProxyGroup`, `NodeAnalysis`, `GroupBuildContext` 等 |
-| `src/types/clash.ts` | Clash 配置结构类型 | `ClashConfig`, `DnsConfig`, `TunConfig`, `SnifferConfig`, `RuleProvider` |
-| `src/args/schema.ts` | URL 参数默认值的唯一来源 | `ARG_DEFAULTS` |
-| `src/args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
-| `src/catalog/endpoints.ts` | CDN 与测速端点 | `CDN_URL`, `SPEEDTEST_URL` |
-| `src/catalog/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
-| `src/catalog/icons.ts` | 代理组图标集中定义 | `ICONS` |
-| `src/catalog/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
-| `src/catalog/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
-| `src/catalog/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
-| `src/catalog/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
-| `src/catalog/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
-| `src/analysis/classify.ts` | 节点多维度分类 | `analyzeNodes()` |
-| `src/analysis/active-countries.ts` | 地区阈值过滤与权重排序 | `getActiveCountryNames()` |
-| `src/domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
-| `src/builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
-| `src/builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
-| `src/builders/proxies.ts` | 按 `udp` 参数重写节点的 `udp` 字段 | `buildProxies()` |
-| `src/builders/rules.ts` | 路由规则构建 | `buildRules()` |
-| `src/builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
-| `src/builders/dns.ts` | DNS 核心配置生成与上游字段合并 | `buildDns()` |
-| `src/builders/sniffer.ts` | 域名嗅探配置 | `snifferConfig` |
-| `src/builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
-| `src/builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
-| `src/builders/geox.ts` | GeoIP/GeoSite/MMDB/ASN 数据源地址 | `geoxUrl` |
-| `src/builders/config.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
-| `src/utils/primitives.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
-| `src/utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
+| `main.ts` | 覆写脚本入口（banner、`globalThis.main` 契约、流程编排） | `main()` |
+| `types/args.ts` | 参数与功能开关类型 | `ScriptArgs`, `FeatureFlags`, `GroupType` |
+| `types/proxy.ts` | 代理节点、代理组、分类结果类型 | `ProxyNode`, `ProxyGroup`, `NodeAnalysis`, `GroupBuildContext` 等 |
+| `types/clash.ts` | Clash 配置结构类型 | `ClashConfig`, `DnsConfig`, `TunConfig`, `SnifferConfig`, `RuleProvider` |
+| `args/schema.ts` | URL 参数默认值的唯一来源 | `ARG_DEFAULTS` |
+| `args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
+| `catalog/endpoints.ts` | CDN 与测速端点 | `CDN_URL`, `SPEEDTEST_URL` |
+| `catalog/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
+| `catalog/icons.ts` | 代理组图标集中定义 | `ICONS` |
+| `catalog/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
+| `catalog/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
+| `catalog/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
+| `catalog/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
+| `catalog/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
+| `analysis/classify.ts` | 节点多维度分类 | `analyzeNodes()` |
+| `analysis/active-countries.ts` | 地区阈值过滤与权重排序 | `getActiveCountryNames()` |
+| `domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
+| `builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
+| `builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
+| `builders/proxies.ts` | 按 `udp` 参数重写节点的 `udp` 字段 | `buildProxies()` |
+| `builders/rules.ts` | 路由规则构建 | `buildRules()` |
+| `builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
+| `builders/dns.ts` | DNS 核心配置生成与上游字段合并 | `buildDns()` |
+| `builders/sniffer.ts` | 域名嗅探配置 | `snifferConfig` |
+| `builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
+| `builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
+| `builders/geox.ts` | GeoIP/GeoSite/MMDB/ASN 数据源地址 | `geoxUrl` |
+| `builders/config.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
+| `utils/primitives.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
+| `utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
 | `scripts/yaml_generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 768 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
 | `tests/` | 轻量单元测试（`node --import tsx --test`） | 覆盖参数解析、节点分类、代理组构造、规则/DNS/TUN、最终组装 |
 
@@ -149,7 +149,7 @@ flowchart TD
 
 ### args 的默认值
 
-所有 URL 参数都有明确的默认值，集中在 `src/args/schema.ts` 的 `ARG_DEFAULTS`，由 `buildFeatureFlags()` 解析并回填。当前默认值包括：
+所有 URL 参数都有明确的默认值，集中在 `args/schema.ts` 的 `ARG_DEFAULTS`，由 `buildFeatureFlags()` 解析并回填。当前默认值包括：
 
 - `grouptype=1`（`url-test`）；若未指定 `grouptype`，仍兼容旧的 `loadbalance` 参数；
 - `fakeip=true`；
@@ -217,4 +217,4 @@ YAML 模式的特点：
 - 所有参数组合已预编译，用户只需选择对应的 YAML 文件 URL
 - 不依赖脚本运行时，兼容性最广
 
-两种模式共享同一套 `src/catalog/` 与 `src/builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
+两种模式共享同一套 `catalog/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。

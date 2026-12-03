@@ -12,18 +12,18 @@ cd override-rules
 npm install
 ```
 
-我们使用 TypeScript 进行源码管理，所有的核心逻辑都在 `src/` 目录中。**请务必不要直接修改根目录下的 `.js` 和 `.yaml` 产物文件**。
+我们使用 TypeScript 进行源码管理，所有的核心逻辑都在项目根目录的源码模块中。**请务必不要直接修改根目录下的 `.js` 和 `.yaml` 产物文件**。
 
 类型检查由 TypeScript 7 原生编译器执行（`npm run typecheck`）；`devDependencies` 中的 `typescript` 6 仅作为 `typescript-eslint` 的运行时（该插件尚不兼容 TypeScript 7 的 API），不参与项目类型检查。构建阶段由 esbuild 完成 TypeScript 的类型擦除和打包，YAML 生成器由 `tsx` 执行。
 
 ## 自定义默认的脚本参数
 
-通过 URL 传递参数（如 `#fakeip=true`）是控制脚本行为的常用方式。各参数的默认值集中在 `src/args/schema.ts` 的 `ARG_DEFAULTS` 中；布尔开关的默认值则在 `src/args/parse.ts` 的 `buildFeatureFlags` 里通过解析函数的第二个参数指定。
+通过 URL 传递参数（如 `#fakeip=true`）是控制脚本行为的常用方式。各参数的默认值集中在 `args/schema.ts` 的 `ARG_DEFAULTS` 中；布尔开关的默认值则在 `args/parse.ts` 的 `buildFeatureFlags` 里通过解析函数的第二个参数指定。
 
 例如，要默认开启 IPv6 支持：
 
 ```typescript
-// src/args/parse.ts
+// args/parse.ts
 export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
     return {
         groupType: parseGroupType(args),
@@ -33,10 +33,10 @@ export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
 }
 ```
 
-而 `grouptype`、`threshold`、`fakeip`、`udp` 这类带类型语义的默认值，直接修改 `src/args/schema.ts`：
+而 `grouptype`、`threshold`、`fakeip`、`udp` 这类带类型语义的默认值，直接修改 `args/schema.ts`：
 
 ```typescript
-// src/args/schema.ts
+// args/schema.ts
 export const ARG_DEFAULTS = {
     groupType: 1, // 0=select，1=url-test，2=load-balance
     countryThreshold: 2,
@@ -45,16 +45,16 @@ export const ARG_DEFAULTS = {
 } as const;
 ```
 
-多态数字参数（`grouptype`、`adblock`、`udp`）在 `src/args/parse.ts` 中做白名单校验，非法值回退 `ARG_DEFAULTS` 中的默认值。新增此类参数时请沿用该模式，不要用 `as` 类型断言绕过校验，否则非法输入会直接流入构建层。
+多态数字参数（`grouptype`、`adblock`、`udp`）在 `args/parse.ts` 中做白名单校验，非法值回退 `ARG_DEFAULTS` 中的默认值。新增此类参数时请沿用该模式，不要用 `as` 类型断言绕过校验，否则非法输入会直接流入构建层。
 
 ## 调整代理组
 
-如果你需要调整生成的代理组（Proxy Groups），或需要添加新的国家/地区节点分组，请编辑 `src/catalog/group-names.ts`、`src/catalog/icons.ts` 与 `src/catalog/service-groups.ts`。
+如果你需要调整生成的代理组（Proxy Groups），或需要添加新的国家/地区节点分组，请编辑 `catalog/group-names.ts`、`catalog/icons.ts` 与 `catalog/service-groups.ts`。
 
 **添加新的代理组名称：**
 
 ```typescript
-// src/catalog/group-names.ts
+// catalog/group-names.ts
 export const PROXY_GROUPS = {
     // ... 已有代理组 ...
     MY_CUSTOM_GROUP: "自定义代理组",
@@ -64,7 +64,7 @@ export const PROXY_GROUPS = {
 **（可选）为该组登记图标：**
 
 ```typescript
-// src/catalog/icons.ts
+// catalog/icons.ts
 export const ICONS = {
     // ... 已有图标 ...
     myCustomGroup: `${QURE}/MyIcon.png`,
@@ -73,10 +73,10 @@ export const ICONS = {
 
 **定义新的服务代理组：**
 
-服务代理组采用声明式目录，在 `src/catalog/service-groups.ts` 的 `serviceGroups` 数组中新增一条记录即可，**无需改动任何组装逻辑**：
+服务代理组采用声明式目录，在 `catalog/service-groups.ts` 的 `serviceGroups` 数组中新增一条记录即可，**无需改动任何组装逻辑**：
 
 ```typescript
-// src/catalog/service-groups.ts
+// catalog/service-groups.ts
 export const serviceGroups: ServiceGroupDef[] = [
     // ... 已有服务组 ...
     {
@@ -92,10 +92,10 @@ export const serviceGroups: ServiceGroupDef[] = [
 
 脚本会根据`countriesMeta`自动生成实际存在的代理组，因此只需修改国家/地区元数据即可。
 
-在 `src/catalog/countries.ts` 的 `countriesMeta` 中，你可以修改节点的正则匹配 `pattern` 以及代理组显示的 `icon`。`weight` 用于控制代理组在列表中的排序（越小越靠前）。
+在 `catalog/countries.ts` 的 `countriesMeta` 中，你可以修改节点的正则匹配 `pattern` 以及代理组显示的 `icon`。`weight` 用于控制代理组在列表中的排序（越小越靠前）。
 
 ```typescript
-// src/catalog/countries.ts
+// catalog/countries.ts
 export const countriesMeta: Record<string, CountryMeta> = {
     // ...
     印度尼西亚: {
@@ -108,10 +108,10 @@ export const countriesMeta: Record<string, CountryMeta> = {
 
 ## 自定义分流规则 (`rule-providers`和`rules`)
 
-若需要添加新的 Rule Provider（例如引入其他 GitHub 仓库或第三方链接的规则集），请在 `src/catalog/rule-sets.ts` 中配置：
+若需要添加新的 Rule Provider（例如引入其他 GitHub 仓库或第三方链接的规则集），请在 `catalog/rule-sets.ts` 中配置：
 
 ```typescript
-// src/catalog/rule-sets.ts
+// catalog/rule-sets.ts
 export const ruleSets = {
     // ...
     exampleProvider: {
@@ -125,10 +125,10 @@ export const ruleSets = {
 } satisfies Record<string, RuleProvider>;
 ```
 
-接着，在 `src/builders/rules.ts` 中将流量分配至对应的代理组。规则集名称通过 `ruleSet()` 生成，其键受 `RuleSetKey` 类型约束，写错会在编译期报错：
+接着，在 `builders/rules.ts` 中将流量分配至对应的代理组。规则集名称通过 `ruleSet()` 生成，其键受 `RuleSetKey` 类型约束，写错会在编译期报错：
 
 ```typescript
-// src/builders/rules.ts
+// builders/rules.ts
 import { PROXY_GROUPS } from "../catalog/group-names";
 import { ruleSet } from "../catalog/rule-sets";
 
@@ -139,10 +139,10 @@ ruleSet("exampleProvider", PROXY_GROUPS.MY_CUSTOM_GROUP),
 
 ### 使用 GeoSite 数据库
 
-参考[v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)仓库以获取你所需要的域名集合名称，并直接修改 `src/builders/rules.ts` 即可。
+参考[v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)仓库以获取你所需要的域名集合名称，并直接修改 `builders/rules.ts` 即可。
 
 ```ts
-// src/builders/rules.ts
+// builders/rules.ts
 // 在 buildRules() 返回的数组中！
 `GEOSITE,CATEGORY-PORN,${PROXY_GROUPS.MY_CUSTOM_GROUP}`,    // 示例：添加成人内容集合，GeoSite 规则大小写不敏感。
 // 如果没有在 group-names 中添加新代理组，也可以直接用现有的 PROXY_GROUPS.SELECT 等
@@ -169,7 +169,7 @@ npm run artifacts
 请按照以下步骤发布并使用你的定制版本：
 
 1. **启用 GitHub Actions**：由于你使用的是 Fork 后的仓库，请前往你仓库的 **Actions** 标签页，点击 "I understand my workflows, go ahead and enable them" 以启用自动化工作流。
-2. **提交代码**：将你修改后的源码（如 `src/` 下的内容）提交并推送到你的 GitHub 仓库。
+2. **提交代码**：将你修改后的源码（如 `` 下的内容）提交并推送到你的 GitHub 仓库。
 3. **触发发布**：通过创建并推送 Tag 来触发自动构建和发布。推荐使用以下命令自动增加版本号并推送 Tag：
    ```bash
    npm version patch

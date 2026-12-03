@@ -46,10 +46,10 @@ npm run format:check && npm run lint && npm run typecheck && npm test && npm run
 
 | 形式 | 入口 | 特点 |
 | --- | --- | --- |
-| JS 动态覆写 | `src/main.ts` → `convert.js` / `convert.min.js` | 主推方式；运行时读取真实节点，支持 URL 参数 |
+| JS 动态覆写 | `main.ts` → `convert.js` / `convert.min.js` | 主推方式；运行时读取真实节点，支持 URL 参数 |
 | 静态 YAML 覆写 | `scripts/yaml_generator/generator.ts` → `yamls/*.yaml` | 备用方式；用假节点穷举参数组合，适合不能执行 JS 的客户端 |
 
-两种形式共享 `src/catalog/` 与 `src/builders/` 的逻辑，区别只在数据来源和过滤方式。详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+两种形式共享 `catalog/` 与 `builders/` 的逻辑，区别只在数据来源和过滤方式。详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ---
 
@@ -57,7 +57,7 @@ npm run format:check && npm run lint && npm run typecheck && npm test && npm run
 
 | 规则 | 说明 |
 | --- | --- |
-| **只改源码** | 行为修改必须落在 `src/`、`scripts/yaml_generator/`、`tests/` 或文档中 |
+| **只改源码** | 行为修改必须落在根目录源码模块（见第 3 节）、`scripts/yaml_generator/`、`tests/` 或文档中 |
 | **不碰构建产物** | `convert.js`、`convert.min.js`、`yamls/` 均由脚本生成，且已被 `.gitignore` 忽略。**不要编辑，也不要提交** |
 | **不碰发布分支** | `dist`、`preview` 由 GitHub Actions 生成，禁止向它们提交、合并或手动推送 |
 | **不要合并两份 TypeScript** | `typescript-native`（TS 7）与 `typescript`（TS 6）并存是刻意设计，详见第 8 节 |
@@ -72,29 +72,29 @@ npm run format:check && npm run lint && npm run typecheck && npm test && npm run
 
 ```text
 $arguments
-  → buildFeatureFlags()      // src/args
-  → analyzeNodes()           // src/analysis
-  → buildBaseLists()         // src/builders/selectors.ts
-  → buildProxyGroups()       // src/builders/proxy-groups.ts
-  → assembleConfig()         // src/builders/config.ts
+  → buildFeatureFlags()      // args
+  → analyzeNodes()           // analysis
+  → buildBaseLists()         // builders/selectors.ts
+  → buildProxyGroups()       // builders/proxy-groups.ts
+  → assembleConfig()         // builders/config.ts
 ```
 
 文件分为「声明式数据 / 构建逻辑 / 最终组装」三层结构：
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/main.ts` | JS 覆写入口；读取 `$arguments`、编排流程、暴露 `globalThis.main` |
-| `src/args/` | URL 参数解析；默认值的唯一来源是 `schema.ts` |
-| `src/analysis/` | 节点分类：落地/非落地、国家/地区、低倍率、Tailscale |
-| `src/builders/` | 纯构建函数：候选列表、代理组、规则、DNS、TUN、最终配置 |
-| `src/catalog/` | 声明式数据：组名、图标、国家元数据、服务组、规则集、DNS 常量 |
-| `src/domain/` | 代理组工厂；字段顺序与空候选兜底集中在此 |
-| `src/types/` | 按域拆分的类型定义：`args` / `proxy` / `clash` |
-| `src/utils/` | 无业务状态的通用工具函数 |
+| `main.ts` | JS 覆写入口；读取 `$arguments`、编排流程、暴露 `globalThis.main` |
+| `args/` | URL 参数解析；默认值的唯一来源是 `schema.ts` |
+| `analysis/` | 节点分类：落地/非落地、国家/地区、低倍率、Tailscale |
+| `builders/` | 纯构建函数：候选列表、代理组、规则、DNS、TUN、最终配置 |
+| `catalog/` | 声明式数据：组名、图标、国家元数据、服务组、规则集、DNS 常量 |
+| `domain/` | 代理组工厂；字段顺序与空候选兜底集中在此 |
+| `types/` | 按域拆分的类型定义：`args` / `proxy` / `clash` |
+| `utils/` | 无业务状态的通用工具函数 |
 | `ruleset/` | 项目自维护的规则列表（如 TikTok、E-Hentai、SteamFix） |
 | `scripts/build.mjs` | 用 esbuild 打包 `convert.js` 与压缩版 `convert.min.js` |
 | `scripts/yaml_generator/generator.ts` | 用 `fake_proxies.json` 穷举生成 `yamls/`，固定启用 `regex=true` |
-| `tests/` | 与 `src/` 目录对应的单元测试 |
+| `tests/` | 与根目录源码模块对应的单元测试 |
 | `docs/` | 架构、自定义与贡献文档 |
 
 完整文件职责表见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#文件职责)。
@@ -156,14 +156,14 @@ $arguments
 
 ## 6. 测试规范
 
-- 测试位于 `tests/`，目录结构尽量与 `src/` 对应，文件名使用 `<模块>.test.ts`。
+- 测试位于 `tests/`，目录结构尽量与根目录源码模块对应，文件名使用 `<模块>.test.ts`。
 - 使用 Node 内置测试框架与严格断言：
 
   ```ts
   import assert from "node:assert/strict";
   import { describe, it } from "node:test";
 
-  import { buildFeatureFlags } from "../../src/args/parse";
+  import { buildFeatureFlags } from "../../args/parse";
   ```
 
 - `describe` / `it` 的描述沿用现有风格，使用简洁中文说明行为。
@@ -180,15 +180,15 @@ $arguments
 
 | 需求 | 修改位置 | 需要同步 |
 | --- | --- | --- |
-| 新增/修改 URL 参数 | `src/types/args.ts`、`src/args/schema.ts`、`src/args/parse.ts` | `README.md` 参数说明、`src/main.ts` 顶部 banner、`tests/args/parse.test.ts` |
-| 修改参数默认值 | `grouptype` / `threshold` / `fakeip` 改 `src/args/schema.ts`；布尔开关默认值在 `src/args/parse.ts` 的 `buildFeatureFlags()` | 若默认行为变化，更新 `README.md` 与 `docs/ARCHITECTURE.md` |
-| 新增代理组名称 | `src/catalog/group-names.ts` | 图标登记到 `src/catalog/icons.ts` |
-| 新增服务代理组 | `src/catalog/service-groups.ts` | 声明式目录，通常无需改组装逻辑 |
-| 调整国家/地区匹配或图标 | `src/catalog/countries.ts` | 必要时补测试；行为变化时更新文档 |
-| 新增 Rule Provider | `src/catalog/rule-sets.ts`，再在 `src/builders/rules.ts` 中引用；自维护列表放入 `ruleset/` | 规则集键受 `RuleSetKey` 约束，改名会在编译期报错 |
-| 调整规则顺序或分流目标 | `src/builders/rules.ts` | `tests/builders/rules.test.ts` |
-| 调整代理组字段顺序或空组兜底 | `src/domain/proxy-group.ts` | `tests/domain/proxy-group.test.ts` |
-| 调整 DNS / TUN / full 配置 | `src/builders/dns.ts`、`tun.ts`、`full-config.ts` | 对应测试与 `README.md` |
+| 新增/修改 URL 参数 | `types/args.ts`、`args/schema.ts`、`args/parse.ts` | `README.md` 参数说明、`main.ts` 顶部 banner、`tests/args/parse.test.ts` |
+| 修改参数默认值 | `grouptype` / `threshold` / `fakeip` 改 `args/schema.ts`；布尔开关默认值在 `args/parse.ts` 的 `buildFeatureFlags()` | 若默认行为变化，更新 `README.md` 与 `docs/ARCHITECTURE.md` |
+| 新增代理组名称 | `catalog/group-names.ts` | 图标登记到 `catalog/icons.ts` |
+| 新增服务代理组 | `catalog/service-groups.ts` | 声明式目录，通常无需改组装逻辑 |
+| 调整国家/地区匹配或图标 | `catalog/countries.ts` | 必要时补测试；行为变化时更新文档 |
+| 新增 Rule Provider | `catalog/rule-sets.ts`，再在 `builders/rules.ts` 中引用；自维护列表放入 `ruleset/` | 规则集键受 `RuleSetKey` 约束，改名会在编译期报错 |
+| 调整规则顺序或分流目标 | `builders/rules.ts` | `tests/builders/rules.test.ts` |
+| 调整代理组字段顺序或空组兜底 | `domain/proxy-group.ts` | `tests/domain/proxy-group.test.ts` |
+| 调整 DNS / TUN / full 配置 | `builders/dns.ts`、`tun.ts`、`full-config.ts` | 对应测试与 `README.md` |
 | 调整静态 YAML 生成 | `scripts/yaml_generator/generator.ts`、`fake_proxies.json` | `README.md` 中的文件命名与说明 |
 | 更新架构或数据流 | `docs/ARCHITECTURE.md` | 必要时同步 `README.md` |
 
@@ -217,8 +217,9 @@ $arguments
 ### 分类及管理
 
 - `catalog/` 只放声明式数据，`builders/` 只放无状态构建逻辑，`main.ts` 只做流程编排。
-- 代理组的字段顺序由 `src/domain/proxy-group.ts` 的工厂函数统一保证，不要在调用处随意调整。
-- 空候选组补 `DIRECT` 的兜底逻辑集中在 `src/domain/proxy-group.ts`，不要重复实现。
+- 源码扁平放在项目根目录（无 `src` 目录层）。新增顶层源码目录时，需同步四处路径配置：`tsconfig.json` 的 `include`、`knip.json` 的 `project`、`package.json` 中 `test:cov` 的 `--include`、`.github/workflows/preview.yaml` 的 `paths` 过滤。
+- 代理组的字段顺序由 `domain/proxy-group.ts` 的工厂函数统一保证，不要在调用处随意调整。
+- 空候选组补 `DIRECT` 的兜底逻辑集中在 `domain/proxy-group.ts`，不要重复实现。
 - `"节点"` 后缀只在展示层（`buildBaseLists()` / `buildProxyGroups()`）通过 `countryGroupName()` 拼接，分类层不涉及。
 - 规则集引用统一通过 `ruleSet(key, target)` 生成，保持 `RuleSetKey` 的编译期约束。
 - 类型按域拆分，不要把新类型都堆进单个全局文件。
@@ -235,7 +236,7 @@ $arguments
 
 | 改动类型 | 必须同步 |
 | --- | --- |
-| 新增/修改 URL 参数、默认值或开关行为 | `README.md` 参数说明、`src/main.ts` 顶部 banner、`docs/ARCHITECTURE.md` 的默认值说明 |
+| 新增/修改 URL 参数、默认值或开关行为 | `README.md` 参数说明、`main.ts` 顶部 banner、`docs/ARCHITECTURE.md` 的默认值说明 |
 | 代理组结构、展平模式、链式代理、Tailscale 行为变化 | `README.md` 相关章节、`docs/ARCHITECTURE.md` |
 | 新增或调整自定义入口 | `docs/HOW_TO_CUSTOMISE.md` |
 | 开发命令、流程、规范变化 | `docs/HOW_TO_CONTRIBUTE.md` 与本文件 |
@@ -323,7 +324,7 @@ npm version major   # 不兼容的变更
 | `lint` 报 TypeScript 版本相关错误 | 检查是否误升级/删除了 `typescript@6`；ESLint 依赖它，不能只用 TS 7 |
 | `typecheck` 行为异常 | 确认使用 `npm run typecheck`（走 `typescript-native`），不要直接运行 `npx tsc` |
 | 产物改动后 `git status` 看不到 | `convert.js`、`convert.min.js`、`yamls/` 已被忽略，这是预期行为 |
-| 想改产物里的逻辑 | 回到 `src/` 修改源码并重新构建，不要直接编辑产物 |
+| 想改产物里的逻辑 | 回到根目录源码模块修改并重新构建，不要直接编辑产物 |
 
 ---
 
@@ -335,6 +336,6 @@ npm version major   # 不兼容的变更
 - [ ] `npm run typecheck` 通过。
 - [ ] `npm test` 通过。
 - [ ] `npm run artifacts` 能成功生成产物。
-- [ ] 新增/修改的 URL 参数已同步到 `README.md` 与 `src/main.ts` banner。
+- [ ] 新增/修改的 URL 参数已同步到 `README.md` 与 `main.ts` banner。
 - [ ] 行为变化已同步到 `docs/ARCHITECTURE.md`，自定义入口变化已同步到 `docs/HOW_TO_CUSTOMISE.md`。
 - [ ] 提交信息使用了 Conventional Commits 前缀，**提交信息使用英文**。
