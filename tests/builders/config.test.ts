@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { analyzeNodes } from "../../src/analysis/classify";
-import { buildBaseLists } from "../../src/builders/selectors";
-import { assembleConfig } from "../../src/builders/config";
-import { buildProxyGroups } from "../../src/builders/proxy-groups";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import { ruleSets } from "../../src/catalog/rule-sets";
-import type { ClashConfig } from "../../src/types/clash";
-import type { ProxyGroup } from "../../src/types/proxy";
-import type { ScriptArgs } from "../../src/types/args";
+import { buildFeatureFlags } from "../../args/parse";
+import { analyzeNodes } from "../../analysis/classify";
+import { buildBaseLists } from "../../builders/selectors";
+import { assembleConfig } from "../../builders/config";
+import { buildProxyGroups } from "../../builders/proxy-groups";
+import { PROXY_GROUPS } from "../../catalog/group-names";
+import { ruleSets } from "../../catalog/rule-sets";
+import type { ClashConfig } from "../../types/clash";
+import type { ProxyGroup } from "../../types/proxy";
+import type { ScriptArgs } from "../../types/args";
 
 function run(args: ScriptArgs, config: ClashConfig): ClashConfig {
     const flags = buildFeatureFlags(args);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildDns } from "../../src/builders/dns";
-import { buildTunConfig } from "../../src/builders/tun";
+import { buildDns } from "../../builders/dns";
+import { buildTunConfig } from "../../builders/tun";
 
 describe("buildDns", () => {
     it("fake-ip 模式包含 fake-ip-filter", () => {

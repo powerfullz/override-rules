@@ -1,7 +1,7 @@
-import { buildProxies } from "../../src/builders/proxies";
+import { buildProxies } from "../../builders/proxies";
 import { it, describe } from "node:test";
 import assert from "node:assert/strict";
-import type { ProxyNode } from "../../src/types/proxy";
+import type { ProxyNode } from "../../types/proxy";
 
 function createProxies(): ProxyNode[] {
     return [

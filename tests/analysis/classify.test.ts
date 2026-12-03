@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyzeNodes } from "../../src/analysis/classify";
-import type { ProxyNode } from "../../src/types/proxy";
+import { analyzeNodes } from "../../analysis/classify";
+import type { ProxyNode } from "../../types/proxy";
 
 const PROXIES: ProxyNode[] = [
     { name: "香港01" },

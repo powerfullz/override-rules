@@ -1,12 +1,12 @@
 import * as esbuild from "esbuild";
 import * as fs from "node:fs";
 
-const mainCode = fs.readFileSync("src/main.ts", "utf8");
+const mainCode = fs.readFileSync("main.ts", "utf8");
 const bannerMatch = mainCode.match(/\/\*![\s\S]*?\*\//);
 const bannerText = bannerMatch ? bannerMatch[0] : "";
 
 const commonOptions = {
-    entryPoints: ["src/main.ts"],
+    entryPoints: ["main.ts"],
     bundle: true,
     platform: "neutral",
     format: "iife",

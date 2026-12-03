@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { ARG_DEFAULTS } from "../../src/args/schema";
+import { buildFeatureFlags } from "../../args/parse";
+import { ARG_DEFAULTS } from "../../args/schema";
 
 describe("buildFeatureFlags", () => {
     it("无参数时使用默认值", () => {

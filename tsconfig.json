@@ -13,5 +13,5 @@
     "types": ["node"],
     "lib": ["ES2025", "DOM"]
   },
-  "include": ["src/**/*.ts", "scripts/yaml_generator/**/*.ts", "tests/**/*.ts"]
+  "include": ["main.ts", "args/**/*.ts", "analysis/**/*.ts", "builders/**/*.ts", "catalog/**/*.ts", "domain/**/*.ts", "types/**/*.ts", "utils/**/*.ts", "scripts/yaml_generator/**/*.ts", "tests/**/*.ts"]
 }

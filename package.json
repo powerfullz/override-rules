@@ -16,7 +16,7 @@
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:cov": "c8 --all --include 'src/**/*.ts' --include 'scripts/yaml_generator/**/*.ts' --reporter=text --reporter=text-summary --reporter=html node --import tsx --test \"tests/**/*.test.ts\"",
+    "test:cov": "c8 --all --include \"main.ts\" --include \"{args,analysis,builders,catalog,domain,types,utils}/**/*.ts\" --include \"scripts/yaml_generator/**/*.ts\" --reporter=text --reporter=text-summary --reporter=html node --import tsx --test \"tests/**/*.test.ts\"",
     "audit": "npm audit --omit=dev",
     "prepare": "husky",
     "preversion": "npm run lint && npm run typecheck",

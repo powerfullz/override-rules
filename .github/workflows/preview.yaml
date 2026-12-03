@@ -5,7 +5,14 @@ name: Deploy Preview
     branches:
       - main
     paths:
-      - 'src/**'
+      - 'main.ts'
+      - 'args/**'
+      - 'analysis/**'
+      - 'builders/**'
+      - 'catalog/**'
+      - 'domain/**'
+      - 'types/**'
+      - 'utils/**'
       - 'scripts/**'
       - '.github/workflows/preview.yaml'
 

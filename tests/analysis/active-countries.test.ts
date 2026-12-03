@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { getActiveCountryNames } from "../../src/analysis/active-countries";
-import type { ProxyNode } from "../../src/types/proxy";
+import { getActiveCountryNames } from "../../analysis/active-countries";
+import type { ProxyNode } from "../../types/proxy";
 
 function nodes(count: number): ProxyNode[] {
     return Array.from({ length: count }, (_, i) => ({ name: `n${i}` }));

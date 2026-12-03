@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildBaseLists } from "../../src/builders/selectors";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import type { BuildBaseListsInput } from "../../src/types/proxy";
+import { buildBaseLists } from "../../builders/selectors";
+import { PROXY_GROUPS } from "../../catalog/group-names";
+import type { BuildBaseListsInput } from "../../types/proxy";
 
 function buildInput(overrides: Partial<BuildBaseListsInput> = {}): BuildBaseListsInput {
     return {

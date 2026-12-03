@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildNodeExcludeFilter, combineExcludeFilters } from "../../src/utils/regex";
+import { buildNodeExcludeFilter, combineExcludeFilters } from "../../utils/regex";
 
 describe("buildNodeExcludeFilter", () => {
     // 节点名由 analyzeNodes 在入口保证非空，这里无需重复过滤。
