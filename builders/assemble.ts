@@ -2,9 +2,9 @@
  * 最终配置组装：将节点、代理组、规则、DNS、TUN、Geo 数据源及上游字段拼装为最终 `ClashConfig`。
  */
 
-import { PROXY_GROUPS } from "../catalog/group-names";
-import { ICONS } from "../catalog/icons";
-import { adblockAlternatives, ruleSets } from "../catalog/rule-sets";
+import { PROXY_GROUPS } from "../data/group-names";
+import { ICONS } from "../data/icons";
+import { adblockAlternatives, ruleSets } from "../data/rule-sets";
 import { buildDns } from "./dns";
 import { buildFullConfig } from "./full-config";
 import { geoxUrl } from "./geox";

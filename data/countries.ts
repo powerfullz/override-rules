@@ -9,7 +9,7 @@
  * 匹配用的正则在本文件底部统一派生，供分析层使用。
  */
 
-import { CDN_URL } from "./endpoints";
+import { CDN_URL } from "./urls";
 import type { CountryMeta } from "../types/proxy";
 
 const QURE = `${CDN_URL}/gh/Koolson/Qure@master/IconSet/Color`;

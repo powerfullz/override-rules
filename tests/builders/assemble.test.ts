@@ -3,11 +3,11 @@ import { describe, it } from "node:test";
 
 import { buildFeatureFlags } from "../../args/parse";
 import { analyzeNodes } from "../../analysis/classify";
-import { buildBaseLists } from "../../builders/selectors";
-import { assembleConfig } from "../../builders/config";
+import { buildBaseLists } from "../../builders/base-lists";
+import { assembleConfig } from "../../builders/assemble";
 import { buildProxyGroups } from "../../builders/proxy-groups";
-import { PROXY_GROUPS } from "../../catalog/group-names";
-import { ruleSets } from "../../catalog/rule-sets";
+import { PROXY_GROUPS } from "../../data/group-names";
+import { ruleSets } from "../../data/rule-sets";
 import type { ClashConfig } from "../../types/clash";
 import type { ProxyGroup } from "../../types/proxy";
 import type { ScriptArgs } from "../../types/args";

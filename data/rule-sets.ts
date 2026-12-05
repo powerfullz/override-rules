@@ -5,7 +5,7 @@
  * 通过 `RuleSetKey` 类型约束，改名时 `builders/rules.ts` 会在编译期报错，避免静默失效。
  */
 
-import { CDN_URL } from "./endpoints";
+import { CDN_URL } from "./urls";
 import type { RuleProvider } from "../types/clash";
 
 export const ruleSets = {

@@ -8,7 +8,7 @@
   "scripts": {
     "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
     "build": "npm run typecheck && node scripts/build.mjs",
-    "generate": "tsx scripts/yaml_generator/generator.ts",
+    "generate": "tsx scripts/yaml-generator/generator.ts",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "artifacts": "npm run build && npm run generate",
     "lint": "eslint .",
@@ -16,7 +16,7 @@
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:cov": "c8 --all --include \"main.ts\" --include \"{args,analysis,builders,catalog,domain,types,utils}/**/*.ts\" --include \"scripts/yaml_generator/**/*.ts\" --reporter=text --reporter=text-summary --reporter=html node --import tsx --test \"tests/**/*.test.ts\"",
+    "test:cov": "c8 --all --include \"main.ts\" --include \"{args,analysis,builders,data,types,utils}/**/*.ts\" --include \"scripts/yaml-generator/**/*.ts\" --reporter=text --reporter=text-summary --reporter=html node --import tsx --test \"tests/**/*.test.ts\"",
     "audit": "npm audit --omit=dev",
     "prepare": "husky",
     "preversion": "npm run lint && npm run typecheck",

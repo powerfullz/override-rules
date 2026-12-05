@@ -2,7 +2,7 @@
  * URL 参数解析：将原始字符串参数转换为类型安全的 `FeatureFlags`。
  */
 
-import { parseBool, parseNumber } from "../utils/primitives";
+import { parseBool, parseNumber } from "../utils/common";
 import { ARG_DEFAULTS } from "./schema";
 import type { AdblockSource, FeatureFlags, GroupType, ScriptArgs, ForceUDP } from "../types/args";
 

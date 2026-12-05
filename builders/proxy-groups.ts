@@ -2,24 +2,24 @@
  * 代理组组装：将前置组、服务组、尾部固定组、地区组按既定顺序拼接为完整的代理组列表。
  *
  * 各类代理组的定义分别位于：
- * - 服务组：`catalog/service-groups.ts`
- * - 地区元数据：`catalog/countries.ts`
- * - 构造工厂：`domain/proxy-group.ts`
+ * - 服务组：`data/service-groups.ts`
+ * - 地区元数据：`data/countries.ts`
+ * - 构造工厂：`builders/group-factory.ts`
  */
 
-import { countriesMeta } from "../catalog/countries";
-import { countryGroupName, PROXY_GROUPS } from "../catalog/group-names";
-import { ICONS } from "../catalog/icons";
-import { LOW_COST_NODE_MATCHER } from "../catalog/low-cost";
-import { serviceGroups } from "../catalog/service-groups";
+import { countriesMeta } from "../data/countries";
+import { countryGroupName, PROXY_GROUPS } from "../data/group-names";
+import { ICONS } from "../data/icons";
+import { LOW_COST_NODE_MATCHER } from "../data/low-cost";
+import { serviceGroups } from "../data/service-groups";
 import {
     buildGroupByType,
     fallbackGroup,
     selectAllGroup,
     selectGroup,
     urlTestGroup,
-} from "../domain/proxy-group";
-import { isNotNull } from "../utils/primitives";
+} from "./group-factory";
+import { isNotNull } from "../utils/common";
 import { buildNodeExcludeFilter, combineExcludeFilters } from "../utils/regex";
 import type { GroupBuildContext, ProxyGroup } from "../types/proxy";
 
@@ -139,7 +139,7 @@ function buildRegionGroups(ctx: GroupBuildContext): Array<ProxyGroup | null> {
 /**
  * 组装完整的代理组列表。
  * @param ctx - 代理组构建上下文
- * @returns 代理组数组（不含 GLOBAL，GLOBAL 由 `builders/config.ts` 追加）
+ * @returns 代理组数组（不含 GLOBAL，GLOBAL 由 `builders/assemble.ts` 追加）
  */
 export function buildProxyGroups(ctx: GroupBuildContext): ProxyGroup[] {
     const groups: Array<ProxyGroup | null> = [

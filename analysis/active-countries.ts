@@ -2,7 +2,7 @@
  * 地区活跃度判定：按最小节点数阈值过滤，并按权重排序。
  */
 
-import { countriesMeta } from "../catalog/countries";
+import { countriesMeta } from "../data/countries";
 import type { ProxyNode } from "../types/proxy";
 
 /**

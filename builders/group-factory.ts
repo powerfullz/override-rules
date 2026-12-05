@@ -3,7 +3,7 @@
  * 以及各类固定结构代理组的字段顺序，避免散落在各处。
  */
 
-import { SPEEDTEST_URL } from "../catalog/endpoints";
+import { SPEEDTEST_URL } from "../data/urls";
 import type { GroupType } from "../types/args";
 import type {
     FallbackProxyGroup,

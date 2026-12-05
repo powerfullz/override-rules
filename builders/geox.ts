@@ -2,7 +2,7 @@
  * GeoIP / GeoSite / MMDB / ASN 数据源地址。
  */
 
-import { CDN_URL } from "../catalog/endpoints";
+import { CDN_URL } from "../data/urls";
 import type { GeoxUrl } from "../types/clash";
 
 export const geoxUrl: GeoxUrl = {

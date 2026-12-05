@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { buildRules } from "../../builders/rules";
-import { ruleSets } from "../../catalog/rule-sets";
+import { ruleSets } from "../../data/rule-sets";
 
 describe("buildRules", () => {
     it("未启用 quic 时插入 UDP 443 拦截规则", () => {

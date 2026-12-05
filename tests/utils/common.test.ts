@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildList, isNotNull, parseBool, parseNumber } from "../../utils/primitives";
+import { buildList, isNotNull, parseBool, parseNumber } from "../../utils/common";
 
 describe("parseBool", () => {
     it("支持 boolean 与字符串形式", () => {

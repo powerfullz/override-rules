@@ -2,7 +2,7 @@
  * TUN 模式配置构建。
  */
 
-import { isNotNull } from "../utils/primitives";
+import { isNotNull } from "../utils/common";
 import type { TunConfig } from "../types/clash";
 
 /**

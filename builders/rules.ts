@@ -5,9 +5,9 @@
  * 不会出现引用未注册规则集的静默错误。
  */
 
-import { PROXY_GROUPS } from "../catalog/group-names";
-import { ruleSet } from "../catalog/rule-sets";
-import { isNotNull } from "../utils/primitives";
+import { PROXY_GROUPS } from "../data/group-names";
+import { ruleSet } from "../data/rule-sets";
+import { isNotNull } from "../utils/common";
 import type { AdblockSource } from "../types/args";
 
 export interface BuildRulesInput {

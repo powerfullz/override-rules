@@ -4,7 +4,7 @@
  * 所有图标都通过 CDN 前缀拼接得到，变更图标或更换 CDN 只需修改此处。
  */
 
-import { CDN_URL } from "./endpoints";
+import { CDN_URL } from "./urls";
 
 /** Koolson/Qure 彩色图标集。 */
 const QURE = `${CDN_URL}/gh/Koolson/Qure@master/IconSet/Color`;

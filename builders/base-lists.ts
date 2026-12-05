@@ -2,8 +2,8 @@
  * 基础候选列表构建：为各策略组提供可复用的代理选项集合。
  */
 
-import { countryGroupName, PROXY_GROUPS } from "../catalog/group-names";
-import { buildList } from "../utils/primitives";
+import { countryGroupName, PROXY_GROUPS } from "../data/group-names";
+import { buildList } from "../utils/common";
 import { buildNodeExcludeFilter } from "../utils/regex";
 import type {
     BaseLists,
@@ -67,7 +67,7 @@ function buildFlattenedBaseLists({
         "DIRECT"
     );
 
-    // 这里允许返回空列表，最终由 `domain/proxy-group.ts` 的构造工厂补 `DIRECT`。
+    // 这里允许返回空列表，最终由 `builders/group-factory.ts` 的构造工厂补 `DIRECT`。
     const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
         landing && PROXY_GROUPS.LANDING,
         flattenedNodeSource
@@ -122,7 +122,7 @@ function buildGroupedBaseLists({
         .filter((node) => !tailscaleNames.has(node.name))
         .map((node) => node.name);
 
-    // 这里允许返回空列表，最终由 `domain/proxy-group.ts` 的构造工厂补 `DIRECT`。
+    // 这里允许返回空列表，最终由 `builders/group-factory.ts` 的构造工厂补 `DIRECT`。
     const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
         landing && PROXY_GROUPS.LANDING,
         suffixedCountryNames

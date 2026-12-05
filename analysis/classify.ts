@@ -5,9 +5,9 @@
  * 作为配置构建阶段唯一的数据来源。
  */
 
-import { countryExcludeRegexMap, countryRegexMap } from "../catalog/countries";
-import { PROXY_GROUPS } from "../catalog/group-names";
-import { LOW_COST_NODE_MATCHER } from "../catalog/low-cost";
+import { countryExcludeRegexMap, countryRegexMap } from "../data/countries";
+import { PROXY_GROUPS } from "../data/group-names";
+import { LOW_COST_NODE_MATCHER } from "../data/low-cost";
 import { getActiveCountryNames } from "./active-countries";
 import type { NodeAnalysis, ProxyNode, RegionLayout } from "../types/proxy";
 
