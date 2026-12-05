@@ -2,7 +2,7 @@
 
 本项目是一个 Mihomo/Clash 订阅覆写脚本。它拦截上游订阅配置中的代理节点，按落地/非落地、国家和地区进行多维度分类，并按照预设的规则与策略组将其重组为优化后的 Clash 配置——包含代理组、路由规则、DNS 及 TUN 支持。
 
-源码采用「声明式数据 / 纯构建逻辑 / 组装入口」三层结构：`catalog/` 存放可独立修改的数据，`builders/` 存放不持有状态的纯函数，`main.ts` 只做流程编排。
+源码采用「声明式数据 / 纯构建逻辑 / 组装入口」三层结构：`data/` 存放可独立修改的数据，`builders/` 存放不持有状态的纯函数，`main.ts` 只做流程编排。
 
 ---
 
@@ -28,7 +28,7 @@ flowchart TD
         AN --> NA["NodeAnalysis<br/>(landing / countryNodes / lowCost / tailscale)"]
     end
 
-    subgraph Builders["4. 配置构建 (builders + catalog)"]
+    subgraph Builders["4. 配置构建 (builders + data)"]
         NA --> BBL["buildBaseLists()"]
         NA --> BPG["buildProxyGroups()"]
         FF --> BPG
@@ -37,7 +37,7 @@ flowchart TD
         BPG --> PG["proxy-groups"]
     end
 
-    subgraph Output["5. 最终组装 (main.ts + builders/config.ts)"]
+    subgraph Output["5. 最终组装 (main.ts + builders/assemble.ts)"]
         PG --> AC["assembleConfig()"]
         FF --> AC
         NA --> AC
@@ -53,8 +53,8 @@ flowchart TD
 | 输入 | — | 上游订阅传入的代理节点列表 (`config.proxies`)、可继承的 `hosts`/DNS 字段与用户提供的 URL 覆写参数 (`$arguments`) |
 | 参数解析 | `args/` | 将原始字符串参数转换为类型安全的 `FeatureFlags` 对象；默认值集中在 `schema.ts` |
 | 节点分类 | `analysis/` | 将节点按落地/非落地、所属国家/地区、低价节点和 Tailscale 类型分类；按阈值提取活跃国家名称 |
-| 配置构建 | `builders/` + `catalog/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
-| 最终组装 | `main.ts` + `builders/config.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
+| 配置构建 | `builders/` + `data/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
+| 最终组装 | `main.ts` + `builders/assemble.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
 
 ---
 
@@ -68,18 +68,18 @@ flowchart TD
 | `types/clash.ts` | Clash 配置结构类型 | `ClashConfig`, `DnsConfig`, `TunConfig`, `SnifferConfig`, `RuleProvider` |
 | `args/schema.ts` | URL 参数默认值的唯一来源 | `ARG_DEFAULTS` |
 | `args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
-| `catalog/endpoints.ts` | CDN 与测速端点 | `CDN_URL`, `SPEEDTEST_URL` |
-| `catalog/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
-| `catalog/icons.ts` | 代理组图标集中定义 | `ICONS` |
-| `catalog/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
-| `catalog/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
-| `catalog/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
-| `catalog/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
-| `catalog/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
+| `data/urls.ts` | CDN 与测速端点 | `CDN_URL`, `SPEEDTEST_URL` |
+| `data/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
+| `data/icons.ts` | 代理组图标集中定义 | `ICONS` |
+| `data/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
+| `data/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
+| `data/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
+| `data/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
+| `data/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
 | `analysis/classify.ts` | 节点多维度分类 | `analyzeNodes()` |
 | `analysis/active-countries.ts` | 地区阈值过滤与权重排序 | `getActiveCountryNames()` |
-| `domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
-| `builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
+| `builders/group-factory.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
+| `builders/base-lists.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
 | `builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
 | `builders/proxies.ts` | 按 `udp` 参数重写节点的 `udp` 字段 | `buildProxies()` |
 | `builders/rules.ts` | 路由规则构建 | `buildRules()` |
@@ -89,10 +89,10 @@ flowchart TD
 | `builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
 | `builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
 | `builders/geox.ts` | GeoIP/GeoSite/MMDB/ASN 数据源地址 | `geoxUrl` |
-| `builders/config.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
-| `utils/primitives.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
+| `builders/assemble.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
+| `utils/common.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
 | `utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
-| `scripts/yaml_generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 768 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
+| `scripts/yaml-generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 768 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
 | `tests/` | 轻量单元测试（`node --import tsx --test`） | 覆盖参数解析、节点分类、代理组构造、规则/DNS/TUN、最终组装 |
 
 ---
@@ -101,10 +101,10 @@ flowchart TD
 
 ### 模块化与「改一处不影响别处」
 
-- **声明式数据与逻辑分离**：新增/调整一个服务代理组，只需在 `catalog/service-groups.ts` 增加一条记录，无需改动组装逻辑；调整图标只需改 `catalog/icons.ts`；调整参数默认值只需改 `args/schema.ts`。
+- **声明式数据与逻辑分离**：新增/调整一个服务代理组，只需在 `data/service-groups.ts` 增加一条记录，无需改动组装逻辑；调整图标只需改 `data/icons.ts`；调整参数默认值只需改 `args/schema.ts`。
 - **规则集强类型**：`rules.ts` 中所有 `RULE-SET` 引用都通过 `ruleSet(key, target)` 生成，`key` 受 `RuleSetKey` 约束，规则集改名或拼写错误会在编译期报错。
-- **字段顺序集中管理**：代理组的键插入顺序决定 YAML 输出顺序，因此各类代理组的字段顺序统一由 `domain/proxy-group.ts` 的工厂函数保证，测试中亦有断言锁定。
-- **空代理组兜底集中管理**：`selectors.ts` 只负责生成候选列表，允许出现空列表；`domain/proxy-group.ts` 的 `normalizeNodeSource()`（以及经其处理的 `buildGroupByType()`）在既无显式 `proxies` 又未启用 `include-all` 时统一补入 `DIRECT`，确保最终不会输出空组。
+- **字段顺序集中管理**：代理组的键插入顺序决定 YAML 输出顺序，因此各类代理组的字段顺序统一由 `builders/group-factory.ts` 的工厂函数保证，测试中亦有断言锁定。
+- **空代理组兜底集中管理**：`base-lists.ts` 只负责生成候选列表，允许出现空列表；`builders/group-factory.ts` 的 `normalizeNodeSource()`（以及经其处理的 `buildGroupByType()`）在既无显式 `proxies` 又未启用 `include-all` 时统一补入 `DIRECT`，确保最终不会输出空组。
 - **类型按域拆分**：`types/args.ts`、`types/proxy.ts`、`types/clash.ts` 各自独立，避免单文件成为全局改动的耦合点。
 
 ### 落地/非落地自动检测
@@ -172,7 +172,7 @@ flowchart TD
 
 ### YAML Generator 的参数
 
-静态 YAML 配置文件通过 `scripts/yaml_generator/generator.ts` 穷举参数组合生成：
+静态 YAML 配置文件通过 `scripts/yaml-generator/generator.ts` 穷举参数组合生成：
 
 | 参数 | 可选值 | 数量 |
 |------|--------|------|
@@ -207,7 +207,7 @@ flowchart TD
 
 ### 静态 YAML 覆写（yamls/*.yaml）
 
-**备用模式。** 通过 `scripts/yaml_generator/generator.ts` 预先生成的 YAML 配置文件，存放在 `yamls/` 目录下。这些文件使用 `scripts/yaml_generator/fake_proxies.json` 中的模拟节点数据穷举所有参数组合生成，供无法运行 JS 脚本的客户端直接引用。
+**备用模式。** 通过 `scripts/yaml-generator/generator.ts` 预先生成的 YAML 配置文件，存放在 `yamls/` 目录下。这些文件使用 `scripts/yaml-generator/fake_proxies.json` 中的模拟节点数据穷举所有参数组合生成，供无法运行 JS 脚本的客户端直接引用。
 
 生成器异步读取输入、清理旧文件并按参数组合顺序写入 YAML。`convert.js` 只读取和执行一次，各组合复用同一个 VM 上下文，转换和 YAML 序列化仍同步执行。
 
@@ -217,4 +217,4 @@ YAML 模式的特点：
 - 所有参数组合已预编译，用户只需选择对应的 YAML 文件 URL
 - 不依赖脚本运行时，兼容性最广
 
-两种模式共享同一套 `catalog/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
+两种模式共享同一套 `data/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
