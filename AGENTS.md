@@ -86,8 +86,9 @@ $arguments
 | `main.ts` | JS 覆写入口；读取 `$arguments`、编排流程、暴露 `globalThis.main` |
 | `args/` | URL 参数解析；默认值的唯一来源是 `schema.ts` |
 | `analysis/` | 节点分类：落地/非落地、国家/地区、低倍率、Tailscale |
-| `builders/` | 纯构建函数：候选列表、代理组工厂与组装、规则、DNS、TUN、最终配置；字段顺序与空候选兜底集中在 `group-factory.ts` |
+| `builders/` | 纯构建函数：候选列表、代理组组装、规则、DNS、TUN、最终配置 |
 | `data/` | 声明式数据：组名、图标、国家元数据、服务组、规则集、DNS 常量 |
+| `templates/` | 代理组模板；字段顺序与空候选兜底集中在 `proxy-group.ts` |
 | `types/` | 按域拆分的类型定义：`args` / `proxy` / `clash` |
 | `utils/` | 无业务状态的通用工具函数 |
 | `ruleset/` | 项目自维护的规则列表（如 TikTok、E-Hentai、SteamFix） |
@@ -169,7 +170,7 @@ $arguments
 - 以下改动应补充或更新测试：
   - 参数解析与默认值（`tests/args/`）
   - 节点分类与地区阈值（`tests/analysis/`）
-  - 代理组构造、字段顺序、空组兜底（`tests/builders/`）
+  - 代理组构造、字段顺序、空组兜底（`tests/builders/`、`tests/templates/`）
   - 规则、DNS、TUN、最终配置组装（`tests/builders/`）
 - 测试不应依赖已生成的 `convert.js` 或 `yamls/`；直接 import 源码模块。
 
@@ -186,7 +187,7 @@ $arguments
 | 调整国家/地区匹配或图标 | `data/countries.ts` | 必要时补测试；行为变化时更新文档 |
 | 新增 Rule Provider | `data/rule-sets.ts`，再在 `builders/rules.ts` 中引用；自维护列表放入 `ruleset/` | 规则集键受 `RuleSetKey` 约束，改名会在编译期报错 |
 | 调整规则顺序或分流目标 | `builders/rules.ts` | `tests/builders/rules.test.ts` |
-| 调整代理组字段顺序或空组兜底 | `builders/group-factory.ts` | `tests/builders/group-factory.test.ts` |
+| 调整代理组字段顺序或空组兜底 | `templates/proxy-group.ts` | `tests/templates/proxy-group.test.ts` |
 | 调整 DNS / TUN / full 配置 | `builders/dns.ts`、`tun.ts`、`full-config.ts` | 对应测试与 `README.md` |
 | 调整静态 YAML 生成 | `scripts/yaml-generator/generator.ts`、`fake_proxies.json` | `README.md` 中的文件命名与说明 |
 | 更新架构或数据流 | `docs/ARCHITECTURE.md` | 必要时同步 `README.md` |
@@ -215,10 +216,10 @@ $arguments
 
 ### 分类及管理
 
-- `data/` 只放声明式数据，`builders/` 只放无状态构建逻辑，`main.ts` 只做流程编排。
+- `data/` 只放声明式数据，`templates/` 放单个代理组模板，`builders/` 只放无状态构建逻辑，`main.ts` 只做流程编排。
 - 源码扁平放在项目根目录（无 `src` 目录层）。新增顶层源码目录时，需同步四处路径配置：`tsconfig.json` 的 `include`、`knip.json` 的 `project`、`package.json` 中 `test:cov` 的 `--include`、`.github/workflows/preview.yaml` 的 `paths` 过滤。
-- 代理组的字段顺序由 `builders/group-factory.ts` 的工厂函数统一保证，不要在调用处随意调整。
-- 空候选组补 `DIRECT` 的兜底逻辑集中在 `builders/group-factory.ts`，不要重复实现。
+- 代理组的字段顺序由 `templates/proxy-group.ts` 的模板函数统一保证，不要在调用处随意调整。
+- 空候选组补 `DIRECT` 的兜底逻辑集中在 `templates/proxy-group.ts`，不要重复实现。
 - `"节点"` 后缀只在展示层（`buildBaseLists()` / `buildProxyGroups()`）通过 `countryGroupName()` 拼接，分类层不涉及。
 - 规则集引用统一通过 `ruleSet(key, target)` 生成，保持 `RuleSetKey` 的编译期约束。
 - 类型按域拆分，不要把新类型都堆进单个全局文件。
