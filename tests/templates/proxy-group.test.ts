@@ -7,7 +7,7 @@ import {
     selectAllGroup,
     selectGroup,
     urlTestGroup,
-} from "../../builders/group-factory";
+} from "../../templates/proxy-group";
 
 describe("buildGroupByType", () => {
     it("groupType=0 生成 select 组", () => {

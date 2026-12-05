@@ -67,7 +67,7 @@ function buildFlattenedBaseLists({
         "DIRECT"
     );
 
-    // 这里允许返回空列表，最终由 `builders/group-factory.ts` 的构造工厂补 `DIRECT`。
+    // 这里允许返回空列表，最终由 `templates/proxy-group.ts` 的构造工厂补 `DIRECT`。
     const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
         landing && PROXY_GROUPS.LANDING,
         flattenedNodeSource
@@ -122,7 +122,7 @@ function buildGroupedBaseLists({
         .filter((node) => !tailscaleNames.has(node.name))
         .map((node) => node.name);
 
-    // 这里允许返回空列表，最终由 `builders/group-factory.ts` 的构造工厂补 `DIRECT`。
+    // 这里允许返回空列表，最终由 `templates/proxy-group.ts` 的构造工厂补 `DIRECT`。
     const defaultFallback: ProxyGroupCandidate[] = buildList<ProxyGroupCandidate>(
         landing && PROXY_GROUPS.LANDING,
         suffixedCountryNames

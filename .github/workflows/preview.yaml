@@ -10,6 +10,7 @@ name: Deploy Preview
       - 'analysis/**'
       - 'builders/**'
       - 'data/**'
+      - 'templates/**'
       - 'types/**'
       - 'utils/**'
       - 'scripts/**'

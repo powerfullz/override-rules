@@ -4,7 +4,7 @@
  * 各类代理组的定义分别位于：
  * - 服务组：`data/service-groups.ts`
  * - 地区元数据：`data/countries.ts`
- * - 构造工厂：`builders/group-factory.ts`
+ * - 代理组模板：`templates/proxy-group.ts`
  */
 
 import { countriesMeta } from "../data/countries";
@@ -18,7 +18,7 @@ import {
     selectAllGroup,
     selectGroup,
     urlTestGroup,
-} from "./group-factory";
+} from "../templates/proxy-group";
 import { isNotNull } from "../utils/common";
 import { buildNodeExcludeFilter, combineExcludeFilters } from "../utils/regex";
 import type { GroupBuildContext, ProxyGroup } from "../types/proxy";
