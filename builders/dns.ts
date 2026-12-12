@@ -2,7 +2,7 @@
  * DNS 配置构建：生成脚本控制的核心设置，并按字段规则继承上游配置。
  */
 
-import { DEFAULT_FALLBACK_DNS, DEFAULT_NAMESERVERS, FAKE_IP_FILTER } from "../data/dns";
+import { DEFAULT_NAMESERVERS, FAKE_IP_FILTER } from "../data/dns";
 import type { DnsConfig, DnsPolicyValue } from "../types/clash";
 
 /** 可继承的上游 DNS Policy 字段。 */
@@ -130,7 +130,6 @@ function createBaseDnsConfig(mode: DnsConfig["enhanced-mode"], ipv6Enabled: bool
 		"prefer-h3": true,
 		"enhanced-mode": mode,
 		nameserver: [...DEFAULT_NAMESERVERS],
-		fallback: [...DEFAULT_FALLBACK_DNS],
 		...(mode === "fake-ip" && { "fake-ip-filter": [...FAKE_IP_FILTER] }),
 	};
 }

@@ -101,12 +101,3 @@ export const DEFAULT_NAMESERVERS: readonly string[] = [
 	"119.29.29.29",
 	"180.184.1.1",
 ];
-
-/** 默认回退 DNS 服务器。 */
-export const DEFAULT_FALLBACK_DNS: readonly string[] = [
-	"quic://dns0.eu",
-	"https://dns.cloudflare.com/dns-query",
-	"https://dns.sb/dns-query",
-	"tcp://208.67.222.222",
-	"tcp://8.26.56.2",
-];
