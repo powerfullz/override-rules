@@ -92,6 +92,8 @@ export const FAKE_IP_FILTER: readonly string[] = [
 	"api.bilibili.com",
 	"a.w.bilicdn1.com",
 	"+.apt-agent.com",
+	"tailscale.com",
+	"*.tailscale.com",
 ];
 
 /** 默认直连 DNS 服务器。 */
