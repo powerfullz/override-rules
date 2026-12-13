@@ -1,5 +1,52 @@
 # Changelog
 
+## [2.10.6](https://github.com/powerfullz/override-rules/compare/src-v2.10.5...src-v2.10.6) (2026-12-13)
+
+
+### Bug Fixes
+
+- Actually install newly updated dependencies i guess ([39c7428](https://github.com/powerfullz/override-rules/commit/39c74285a23edec5a842172baff16f280f31f328))
+- Fix crlf problem on windows by adding `.gitattributes` ([2a98b58](https://github.com/powerfullz/override-rules/commit/2a98b58f20adfc64dd3d79b7ecb9dcbc4d113a29))
+
+
+### Chores
+
+- Update npm dev dependencies ([b6da951](https://github.com/powerfullz/override-rules/commit/b6da951ba17abc2759ad35bd5f23a8b6582dcbfc))
+
+
+### Documentation
+
+- Remove an unneccesary statement from `main.ts` ([76ce27c](https://github.com/powerfullz/override-rules/commit/76ce27c7fe31106e1351424cd729fd7afe75e548))
+- Update readme ([ec1cfba](https://github.com/powerfullz/override-rules/commit/ec1cfba978fe21f5d4d51f2ba03182cc1c9224b2))
+- Document templates/ layer ([05877d4](https://github.com/powerfullz/override-rules/commit/05877d4938dee42868a67254aeb94c2d5191842f))
+- Sync module paths after rename ([0883d3b](https://github.com/powerfullz/override-rules/commit/0883d3b162f1e251f38b74d725393c7a3cc6c43d))
+- Update file paths after src flattening ([fc88fd2](https://github.com/powerfullz/override-rules/commit/fc88fd2775110ca5b90462f5733c378b58d08624))
+- Sync udp design notes and fix stale yaml combo count ([250409a](https://github.com/powerfullz/override-rules/commit/250409a00f170b098d63f0c09cad1bcd3cf7299f))
+- Complete documentation for udp argument ([771a4a0](https://github.com/powerfullz/override-rules/commit/771a4a05782293ae51f9b2fd09978a39a296dc59))
+
+
+### Features
+
+- Add 3 new dns servers to default dns list ([b5ade30](https://github.com/powerfullz/override-rules/commit/b5ade30d6c3bf41e5a955eded6653029dd08a383))
+- Remove `fallback` dns field completely ([a13365b](https://github.com/powerfullz/override-rules/commit/a13365bd07d80d3494f96e74c1d5b8b93e007b81))
+
+
+### Refactoring
+
+- Move proxy group templates into templates/ ([4ad9a63](https://github.com/powerfullz/override-rules/commit/4ad9a63d9ba011e6d7e0daae1c598fa3c4e64b26))
+- Rename modules and files for intuitive naming ([b615ef8](https://github.com/powerfullz/override-rules/commit/b615ef8a51a153f858d8cf3813721ed81099414a))
+- Flatten src directory into project root ([2077309](https://github.com/powerfullz/override-rules/commit/20773092f584ba1441da7b79424c9589ee1561a0))
+
+
+### Styling
+
+- Switch to 2 spaces ident width ([d385264](https://github.com/powerfullz/override-rules/commit/d3852640ab26dcbe121ef77158b34ed1b0aa6347))
+- Use tabs instead of spaces ([46c92db](https://github.com/powerfullz/override-rules/commit/46c92db033b0b72a9beed046a8ac29c412159972))
+
+
+### Testing
+
+- Add new tests for builder/proxies.ts ([e9e6040](https://github.com/powerfullz/override-rules/commit/e9e60409476a04d502b0075483df9e6224c43c78))
 ## [2.10.5](https://github.com/powerfullz/override-rules/compare/src-v2.10.4...src-v2.10.5) (2026-12-02)
 
 
