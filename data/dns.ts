@@ -96,8 +96,10 @@ export const FAKE_IP_FILTER: readonly string[] = [
 
 /** 默认直连 DNS 服务器。 */
 export const DEFAULT_NAMESERVERS: readonly string[] = [
-	"system",
 	"223.5.5.5",
 	"119.29.29.29",
 	"180.184.1.1",
+	"180.76.76.76",
+	"101.226.4.6",
+	"1.2.4.8",
 ];
