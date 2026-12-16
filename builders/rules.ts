@@ -62,7 +62,6 @@ export function buildRules({
 		ruleSet("TikTok", PROXY_GROUPS.TIKTOK),
 		ruleSet("SteamFix", "DIRECT"),
 		`GEOSITE,google-play@cn,DIRECT`,
-		`GEOSITE,microsoft@cn,DIRECT`,
 		`GEOSITE,apple,${PROXY_GROUPS.APPLE}`,
 		`GEOSITE,microsoft,${PROXY_GROUPS.MICROSOFT}`,
 		`GEOSITE,google,${PROXY_GROUPS.GOOGLE}`,
