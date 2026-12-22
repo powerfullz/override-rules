@@ -1,5 +1,9 @@
+// 拉取订阅
+// 接受: `url`, `ua`, `timeout(not implemented)`
+// 返回: 拉取到的 ClashConfig
+
 import { parse } from "yaml";
-import type { ClashConfig } from "../types/clash.ts";
+import type { ClashConfig } from "../types/clash.js";
 
 export default async function fetchSubscription(
 	url: string,
